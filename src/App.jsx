@@ -1,3 +1,6 @@
+import SearchBar from "./components/SearchBar";
+import Highlights from "./Pages/Highlights";
+import Help from "./Pages/Help";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { Routes, Route, useNavigate } from "react-router-dom";
 import ForYou from "./Pages/ForYou";
@@ -14,11 +17,14 @@ import {
   signInAnonymously,
   GoogleAuthProvider,
   signInWithPopup,
+  sendPasswordResetEmail,
 } from "firebase/auth";
+
 import { auth } from "./firebase";
 import ChoosePlan from "./Pages/ChoosePlan";
 import Home from "./Pages/Home";
 import BookInfo from "./Pages/BookInfo";
+import Search from "./Pages/Search";
 
 
 function App() {
@@ -37,17 +43,6 @@ useEffect(() => {
       setBooks(data);
     });
 }, []);
-
-const handleLogin = async () => {
-   try {
-      await signInWithEmailAndPassword(auth, email, password);
-      setShowLogin(false);
-      navigate("/for-you");
-    } catch (error) {
-      console.error(error.message);
-    }
-  };
-
   const handleGuestLogin = async () => {
   try {
     await signInWithEmailAndPassword(
@@ -71,6 +66,24 @@ const handleGoogleLogin = async () => {
   } catch (error) {
     console.error(error.message);
   }
+};
+
+const handleLogin = async () => {
+  if (!email.trim() || !password) {
+    alert("Please enter your email and password.");
+    return;
+  }
+
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+    setShowLogin(false);
+    navigate("/for-you");
+  } catch (error) {
+    console.error(error.message);
+  }
+};
+const handleForgotPassword = () => {
+  alert("Password reset feature coming soon!");
 };
 
 return (
@@ -171,7 +184,13 @@ return (
     <button className="login__submit" onClick={handleLogin}>
   Login
 </button>  
-<p className="login__forgot">Forgot your password?</p>
+<button
+  type="button"
+  className="login__forgot"
+  onClick={handleForgotPassword}
+>
+  Forgot your password?
+</button>
 
 <p className="login__signup">
   Don't have an account?
@@ -476,13 +495,17 @@ return (
         }
       />
     <Route element={<ProtectedRoute />}>
-        <Route path="/for-you" element={<ForYou />} />
-        <Route path="/library" element={<MyLibrary />} />
-        <Route path="/settings" element={<Settings />} />
-        <Route path="/choose-plan" element={<ChoosePlan />} />
-        <Route path="/book/:id" element={<BookInfo />} />
-      </Route>
-    </Routes>
+  <Route path="/for-you" element={<ForYou />} />
+  <Route path="/library" element={<MyLibrary />} />
+  <Route path="/settings" element={<Settings />} />
+  <Route path="/choose-plan" element={<ChoosePlan />} />
+  <Route path="/book/:id" element={<BookInfo />} />
+
+  <Route path="/search" element={<Search />} />
+  <Route path="/highlights" element={<Highlights />} />
+  <Route path="/help" element={<Help />} />
+</Route>
+</Routes>
   );
 }
 export default App;

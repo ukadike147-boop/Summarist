@@ -1,11 +1,14 @@
-import { Link, useNavigate } from "react-router-dom";
+import { AiOutlineSearch, AiOutlineQuestionCircle } from "react-icons/ai";
+import { BsPencil } from "react-icons/bs";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import { AiOutlineHome, AiOutlineSetting } from "react-icons/ai";
 import { BsBookmark } from "react-icons/bs";
 import { BiLogOut } from "react-icons/bi";
 import { signOut } from "firebase/auth";
 import { auth } from "../firebase";
+import { BsBookHalf } from "react-icons/bs";
 
-function Sidebar() {
+function Sidebar({ isOpen, closeSidebar }) {
   const navigate = useNavigate();
     const handleLogout = async () => {
   try {
@@ -17,26 +20,63 @@ function Sidebar() {
 };
 
   return (
-    <div className="sidebar">
-      <h2 className="sidebar__logo">Summarist</h2>
-
-      <Link to="/for-you" className="sidebar__link">
-        <AiOutlineHome /> For You
-      </Link>
-      <Link to="/library" className="sidebar__link">
-        <BsBookmark /> My Library
-      </Link>
-      <Link to="/settings" className="sidebar__link">
-        <AiOutlineSetting /> Settings
-      </Link>
-      <button
-  type="button"
-  className="sidebar__link"
-  onClick={handleLogout}
+  <div
+  className={`sidebar ${isOpen ? "sidebar--open" : ""}`}
+  style={{ backgroundColor: "yellow" }}
 >
-  <BiLogOut /> Logout
-</button>
+    <div className="sidebar__logo">
+      <BsBookHalf className="sidebar__logo--icon" />
+      <span>Summarist</span>
     </div>
+
+    <NavLink
+  to="/for-you"
+  className={({ isActive }) =>
+    `sidebar__link ${isActive ? "sidebar__link--active" : ""}`
+  }
+  onClick={closeSidebar}
+>
+  <AiOutlineHome /> For You
+</NavLink>
+<NavLink
+  to="/library"
+  className={({ isActive }) =>
+    `sidebar__link ${isActive ? "sidebar__link--active" : ""}`
+  }
+  onClick={closeSidebar}
+>
+  <BsBookmark /> My Library
+</NavLink>
+
+      <Link to="/highlights" className="sidebar__link">
+  <BsPencil /> Highlights
+</Link>
+
+<Link to="/search" className="sidebar__link">
+  <AiOutlineSearch /> Search
+</Link>
+      <div className="sidebar__bottom">
+  <NavLink
+  to="/settings"
+  className={({ isActive }) =>
+    `sidebar__link ${isActive ? "sidebar__link--active" : ""}`
+  }
+  onClick={closeSidebar}
+>
+  <AiOutlineSetting /> Settings
+</NavLink>
+<Link to="/help" className="sidebar__link">
+  <AiOutlineQuestionCircle /> Help & Support
+</Link>
+  <button
+    type="button"
+    className="sidebar__link"
+    onClick={handleLogout}
+  >
+    <BiLogOut /> Logout
+  </button>
+</div>
+</div>
   );
 }
 

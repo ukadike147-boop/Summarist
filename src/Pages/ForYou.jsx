@@ -12,6 +12,7 @@ function ForYou() {
   book.title.toLowerCase().includes(searchTerm.toLowerCase())
 );
 const navigate = useNavigate();
+const [sidebarOpen, setSidebarOpen] = useState(false);
 
  useEffect(() => {
   fetch(
@@ -58,8 +59,26 @@ const saveBook = (book) => {
   }
 };
   return (
-    <div className="foryou">
-      <Sidebar />
+  <div className="foryou">
+    <button
+      className="mobile__menu"
+      onClick={() => setSidebarOpen(true)}
+      aria-label="Open menu"
+    >
+      ☰
+    </button>
+
+{sidebarOpen && (
+  <div
+    className="sidebar__overlay"
+    onClick={() => setSidebarOpen(false)}
+  />
+)}
+
+<Sidebar
+  isOpen={sidebarOpen}
+  closeSidebar={() => setSidebarOpen(false)}
+/>
       <div className="foryou__content">
         <SearchBar
   searchTerm={searchTerm}

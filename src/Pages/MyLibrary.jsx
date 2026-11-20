@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import Sidebar from "../components/Sidebar";
 import SearchBar from "../components/SearchBar";
 import { useEffect, useState } from "react";
@@ -22,6 +23,30 @@ function MyLibrary() {
 const filteredFinishedBooks = finishedBooks.filter((book) =>
   book.title.toLowerCase().includes(searchTerm.toLowerCase())
 );
+const removeBook = (book) => {
+  const updatedBooks = savedBooks.filter(
+    (savedBook) => savedBook.id !== book.id
+  );
+
+  setSavedBooks(updatedBooks);
+
+  localStorage.setItem(
+    "savedBooks",
+    JSON.stringify(updatedBooks)
+  );
+};
+const removeFinishedBook = (book) => {
+  const updatedBooks = finishedBooks.filter(
+    (finishedBook) => finishedBook.id !== book.id
+  );
+
+  setFinishedBooks(updatedBooks);
+
+  localStorage.setItem(
+    "finishedBooks",
+    JSON.stringify(updatedBooks)
+  );
+};
 
 const markAsFinished = (book) => {
   const updatedSavedBooks = savedBooks.filter(
@@ -35,7 +60,7 @@ const markAsFinished = (book) => {
   : [...finishedBooks, book];
 
   setSavedBooks(updatedSavedBooks);
-  const uniqueFinished = finished.filter(
+  const uniqueFinished = updatedFinishedBooks.filter(
   (book, index, books) =>
     books.findIndex((item) => item.id === book.id) === index
 );
@@ -50,11 +75,6 @@ localStorage.setItem(
   localStorage.setItem(
     "savedBooks",
     JSON.stringify(updatedSavedBooks)
-  );
-
-  localStorage.setItem(
-    "finishedBooks",
-    JSON.stringify(updatedFinishedBooks)
   );
 };
 
@@ -79,14 +99,31 @@ localStorage.setItem(
   <div className="books">
     {filteredSavedBooks.map((book) => (
       <div className="book" key={book.id}>
-        <img src={book.imageLink} alt={book.title} />
-        <h3>{book.title}</h3>
+        <Link to={`/book/${book.id}`}>
+  <img src={book.imageLink} alt={book.title} />
+</Link>
+        <Link to={`/book/${book.id}`}>
+  <h3>{book.title}</h3>
+</Link>
         <p>{book.author}</p>
+        <button
+  className="book__button"
+  onClick={() => removeFinishedBook(book)}
+>
+  Remove Book
+</button>
+
         <button
   className="book__button"
   onClick={() => markAsFinished(book)}
 >
   Mark as Finished
+</button>
+<button
+  className="book__button"
+  onClick={() => removeBook(book)}
+>
+  Remove Book
 </button>
       </div>
     ))}
@@ -103,8 +140,12 @@ localStorage.setItem(
   <div className="books">
     {filteredFinishedBooks.map((book) => (
       <div className="book" key={book.id}>
-        <img src={book.imageLink} alt={book.title} />
-        <h3>{book.title}</h3>
+        <Link to={`/book/${book.id}`}>
+  <img src={book.imageLink} alt={book.title} />
+</Link>
+        <Link to={`/book/${book.id}`}>
+  <h3>{book.title}</h3>
+</Link>
         <p>{book.author}</p>
       </div>
     ))}
