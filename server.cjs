@@ -7,7 +7,9 @@ const stripe = require("stripe")(process.env.STRIPE_SECRET_KEY);
 
 const app = express();
 const admin = require("firebase-admin/app");
-const serviceAccount = require("./serviceAccountKey.json");
+const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT
+  ? JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)
+  : require("./serviceAccountKey.json");
 
 admin.initializeApp({
   credential: admin.cert(serviceAccount),
@@ -27,7 +29,9 @@ async function verifyToken(req, res, next) {
   }
 }
 
-app.use(cors({ origin: "http://localhost:5173" }));
+app.use(cors({
+  origin: process.env.FRONTEND_URL || "http://localhost:5173"
+}));
 app.post("/webhook", express.raw({ type: "application/json" }), async (req, res) => {
   try {
     const event = stripe.webhooks.constructEvent(
@@ -72,8 +76,8 @@ metadata: {
           quantity: 1,
         },
       ],
-      success_url: "http://localhost:5173/settings",
-      cancel_url: "http://localhost:5173/choose-plan",
+      success_url: `${process.env.FRONTEND_URL || "http://localhost:5173"}/settings`,
+cancel_url: `${process.env.FRONTEND_URL || "http://localhost:5173"}/choose-plan`,
     });
 
     res.json({ url: session.url });
@@ -83,6 +87,8 @@ metadata: {
   }
 });
 
-app.listen(3001, () => {
-  console.log("Server running on port 3001");
+const PORT = process.env.PORT || 3001;
+
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
 });
