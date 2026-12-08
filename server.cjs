@@ -30,7 +30,10 @@ async function verifyToken(req, res, next) {
 }
 
 app.use(cors({
-  origin: process.env.FRONTEND_URL || "http://localhost:5173"
+  origin: [
+    "http://localhost:5173",
+    "https://summarist-phi-coral.vercel.app"
+  ]
 }));
 app.post("/webhook", express.raw({ type: "application/json" }), async (req, res) => {
   try {
