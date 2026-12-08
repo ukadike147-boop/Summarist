@@ -1,6 +1,39 @@
-
+import { getAuth } from "firebase/auth";
 
 function ChoosePlan() {
+   const handleUpgrade = async () => {
+  try {
+    const user = getAuth().currentUser;
+
+    if (!user) {
+      alert("Please log in first");
+      return;
+    }
+
+    const token = await user.getIdToken();
+
+    const response = await fetch(
+      "http://localhost:3001/create-checkout-session",
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || !data.url) {
+      throw new Error("Checkout failed");
+    }
+
+    window.location.href = data.url;
+  } catch (error) {
+    console.error(error);
+    alert("Unable to start checkout");
+  }
+};
 
 return (
 
@@ -42,7 +75,12 @@ return (
 
 </ul>
 
-<button className="plan-card__button">Upgrade</button>
+<button
+  className="plan-card__button"
+  onClick={handleUpgrade}
+>
+  Upgrade
+</button>
 
 </div>
 

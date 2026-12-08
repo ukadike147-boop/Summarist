@@ -22,7 +22,6 @@ function Sidebar({ isOpen, closeSidebar }) {
   return (
   <div
   className={`sidebar ${isOpen ? "sidebar--open" : ""}`}
-  style={{ backgroundColor: "yellow" }}
 >
     <div className="sidebar__logo">
       <BsBookHalf className="sidebar__logo--icon" />

@@ -1,20 +1,33 @@
+import { onAuthStateChanged } from "firebase/auth";
 import Sidebar from "../components/Sidebar";
 import { useEffect, useState } from "react";
-import { onAuthStateChanged } from "firebase/auth";
-import { auth } from "../firebase";
+import { doc, getDoc } from "firebase/firestore";
+import { auth, db } from "../firebase";
 import { useNavigate } from "react-router-dom";
 
 function Settings() {
     const navigate = useNavigate();
   const [user, setUser] = useState(null);
+  const [subscription, setSubscription] = useState("basic");
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-    });
+  const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+    setUser(currentUser);
+    setSubscription("basic");
 
-    return unsubscribe;
-  }, []);
+    if (currentUser) {
+      const userDoc = await getDoc(
+        doc(db, "users", currentUser.uid)
+      );
+
+      if (userDoc.exists()) {
+        setSubscription(userDoc.data().subscription);
+      }
+    }
+  });
+
+  return unsubscribe;
+}, []);
 
   return (
     <div className="foryou">
@@ -26,7 +39,7 @@ function Settings() {
         {user ? (
           <div className="settings__details">
             <h3>Your Subscription plan</h3>
-            <p>Basic</p>
+            <p>{subscription === "premium" ? "Premium" : "Basic"}</p>
             <button
   className="settings__button"
   onClick={() => navigate("/choose-plan")}

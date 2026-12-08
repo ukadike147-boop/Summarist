@@ -1,10 +1,15 @@
-import { Link, useParams } from "react-router-dom";
+import Sidebar from "../components/Sidebar";
+import SearchBar from "../components/SearchBar";
+import { Link, useParams, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 
 function BookInfo() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [book, setBook] = useState(null);
   const [isSaved, setIsSaved] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+const [searchTerm, setSearchTerm] = useState("");
   useEffect(() => {
   fetch(
     `https://us-central1-summaristt.cloudfunctions.net/getBook?id=${id}`
@@ -70,7 +75,34 @@ const removeBook = () => {
   setIsSaved(false);
 };
   return (
-  <div className="book-info">
+  <div className="foryou">
+  <button
+    className="mobile__menu"
+    onClick={() => setSidebarOpen(true)}
+    aria-label="Open menu"
+  >
+    ☰
+  </button>
+
+  {sidebarOpen && (
+    <div
+      className="sidebar__overlay"
+      onClick={() => setSidebarOpen(false)}
+    />
+  )}
+
+  <Sidebar
+    isOpen={sidebarOpen}
+    closeSidebar={() => setSidebarOpen(false)}
+  />
+
+  <div className="foryou__content">
+    <SearchBar
+      searchTerm={searchTerm}
+      setSearchTerm={setSearchTerm}
+    />
+
+    <div className="book-info">
     <h1>Book Info</h1>
     <Link to="/search" className="book-info__back">
   ← Back to Search
@@ -88,6 +120,15 @@ const removeBook = () => {
         <h2>{book.title}</h2>
         <h3>{book.author}</h3>
         <p>{book.subTitle}</p>
+         <div className="book-info__actions">
+  <button onClick={() => navigate(`/player/${id}`)}>
+    Read
+  </button>
+
+  <button onClick={() => navigate(`/player/${id}`)}>
+    Listen
+  </button>
+</div>
         {isSaved ? (
   <button onClick={removeBook}>Remove Book</button>
 ) : (
@@ -105,6 +146,8 @@ const removeBook = () => {
     ) : (
       <p>Loading book...</p>
     )}
+  </div>
+  </div>
   </div>
 );
 }

@@ -25,6 +25,7 @@ import ChoosePlan from "./Pages/ChoosePlan";
 import Home from "./Pages/Home";
 import BookInfo from "./Pages/BookInfo";
 import Search from "./Pages/Search";
+import Player from "./Pages/Player";
 
 
 function App() {
@@ -504,6 +505,7 @@ return (
   <Route path="/search" element={<Search />} />
   <Route path="/highlights" element={<Highlights />} />
   <Route path="/help" element={<Help />} />
+  <Route path="/player/:id" element={<Player />} />
 </Route>
 </Routes>
   );
