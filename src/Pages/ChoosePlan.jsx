@@ -13,7 +13,7 @@ function ChoosePlan() {
     const token = await user.getIdToken();
 
     const response = await fetch(
-      "http://localhost:3001/create-checkout-session",
+      "https://summarist-backend-z3ph.onrender.com/create-checkout-session",
       {
         method: "POST",
         headers: {
