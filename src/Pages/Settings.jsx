@@ -40,14 +40,14 @@ function Settings() {
           <div className="settings__details">
             <h3>Your Subscription plan</h3>
             <p>{subscription === "premium" ? "Premium" : "Basic"}</p>
-            <button
-  className="settings__button"
-  onClick={() => navigate("/choose-plan")}
->
-  Upgrade to Premium
-</button>
-
-
+           {subscription !== "premium" && (
+  <button
+    className="settings__button"
+    onClick={() => navigate("/choose-plan")}
+  >
+    Upgrade to Premium
+  </button>
+)}
             <hr />
 
             <h3>Email</h3>
