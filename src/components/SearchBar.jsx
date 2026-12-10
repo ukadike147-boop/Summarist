@@ -1,11 +1,13 @@
 
 function SearchBar({ searchTerm, setSearchTerm }) {
   return (
-    <input
-      placeholder="Search for books..."
-      value={searchTerm}
-      onChange={(e) => setSearchTerm(e.target.value)}
-    />
+    <div className="searchbar">
+      <input
+        placeholder="Search for books..."
+        value={searchTerm}
+        onChange={(e) => setSearchTerm(e.target.value)}
+      />
+    </div>
   );
 }
 

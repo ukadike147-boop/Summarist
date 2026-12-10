@@ -2,7 +2,31 @@ import { useState, useEffect } from "react";
 import Sidebar from "../components/Sidebar";
 import SearchBar from "../components/SearchBar";
 import { useNavigate } from "react-router-dom";
+function BookDuration({ audioLink }) {
+  const [duration, setDuration] = useState("--:--");
 
+  return (
+    <>
+      <audio
+        src={audioLink}
+        preload="metadata"
+        onLoadedMetadata={(event) => {
+          const total = Math.floor(event.target.duration);
+
+          if (!Number.isFinite(total)) return;
+
+          const minutes = Math.floor(total / 60);
+          const seconds = total % 60;
+
+          setDuration(
+            `${minutes}:${String(seconds).padStart(2, "0")}`
+          );
+        }}
+      />
+      {duration}
+    </>
+  );
+}
 function ForYou() {
   const [selectedBook, setSelectedBook] = useState(null);
   const [recommendedBooks, setRecommendedBooks] = useState([]);
@@ -90,16 +114,23 @@ const saveBook = (book) => {
     <h2>Selected just for you</h2>
 
     {selectedBook && (
-  <div className="selected__book--content">
+  <div
+    className="selected__book--content"
+    onClick={() => navigate("/book/" + selectedBook.id)}
+  >
+    <p>{selectedBook.subTitle}</p>
+
     <img
       src={selectedBook.imageLink}
       alt={selectedBook.title}
     />
 
-<div>
+    <div>
       <h3>{selectedBook.title}</h3>
       <p>{selectedBook.author}</p>
-      <p>{selectedBook.subTitle}</p>
+      <span>
+        ▶ <BookDuration audioLink={selectedBook.audioLink} />
+      </span>
     </div>
   </div>
 )}
@@ -107,88 +138,39 @@ const saveBook = (book) => {
 <h2>Recommended For You</h2>
 
 <div className="books">
-
 {recommendedBooks.map((book) => (
-
 <div
-
 className="book"
-
 key={book.id}
-
 onClick={() => navigate("/book/" + book.id)}
-
 >
-
 <img src={book.imageLink} alt={book.title} />
-
 <h3>{book.title}</h3>
-
 <p>{book.author}</p>
-
-<button
-
-className="book__button"
-
-onClick={(event) => {
-
-event.stopPropagation();
-
-saveBook(book);
-
-}}
-
->
-
-Save
-
-</button>
-
+<p>{book.subTitle}</p>
+<div className="book__stats">
+  <span>⏱ <BookDuration audioLink={book.audioLink} /></span>
+  <span>☆ {book.averageRating}</span>
 </div>
-
+</div>
 ))}
-
 </div>
-
 <h2>Suggested For You</h2>
-
 <div className="books">
-
 {filteredSuggestedBooks.map((book) => (
-
 <div
-
 className="book"
-
 key={book.id}
-
 onClick={() => navigate("/book/" + book.id)}
-
 >
-
 <img src={book.imageLink} alt={book.title} />
-
 <h3>{book.title}</h3>
-
 <p>{book.author}</p>
-
-<button
-
-className="book__button"
-
-onClick={(event) => {
-
-event.stopPropagation();
-
-saveBook(book);
-
-}}
-
->
-
-Save
-
-</button>
+<p>{book.subTitle}</p>
+<div className="book__stats">
+  <span>⏱ <BookDuration audioLink={book.audioLink} /></span>
+  <span>☆ {book.averageRating}</span>
+</div>
 
 </div>
 
