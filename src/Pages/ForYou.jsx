@@ -108,9 +108,6 @@ const saveBook = (book) => {
   searchTerm={searchTerm}
   setSearchTerm={setSearchTerm}
 />
-
-        <h1>For You</h1>
-
     <h2>Selected just for you</h2>
 
     {selectedBook && (
@@ -136,7 +133,9 @@ const saveBook = (book) => {
 )}
 
 <h2>Recommended For You</h2>
-
+<p className="section__subtitle">
+  We think you'll like these
+</p>
 <div className="books">
 {recommendedBooks.map((book) => (
 <div
@@ -156,6 +155,9 @@ onClick={() => navigate("/book/" + book.id)}
 ))}
 </div>
 <h2>Suggested For You</h2>
+<p className="section__subtitle">
+  We think you'll like these
+</p>
 <div className="books">
 {filteredSuggestedBooks.map((book) => (
 <div

@@ -2,7 +2,33 @@ import Sidebar from "../components/Sidebar";
 import SearchBar from "../components/SearchBar";
 import { Link, useParams, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
+import { BsBookmark } from "react-icons/bs";
 
+function BookDuration({ audioLink }) {
+  const [duration, setDuration] = useState("--:--");
+
+  return (
+    <>
+      <audio
+        src={audioLink}
+        preload="metadata"
+        onLoadedMetadata={(event) => {
+          const total = Math.floor(event.target.duration);
+
+          if (!Number.isFinite(total)) return;
+
+          const minutes = Math.floor(total / 60);
+          const seconds = total % 60;
+
+          setDuration(
+            `${minutes}:${String(seconds).padStart(2, "0")}`
+          );
+        }}
+      />
+      {duration}
+    </>
+  );
+}
 function BookInfo() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -103,11 +129,6 @@ const removeBook = () => {
     />
 
     <div className="book-info">
-    <h1>Book Info</h1>
-    <Link to="/search" className="book-info__back">
-  ← Back to Search
-</Link>
-
     {book ? (
   <div>
     <div className="book-info__header">
@@ -120,6 +141,14 @@ const removeBook = () => {
         <h2>{book.title}</h2>
         <h3>{book.author}</h3>
         <p>{book.subTitle}</p>
+        <div className="book-info__stats">
+          <span>
+  <BookDuration audioLink={book.audioLink} />
+</span>
+  <span>☆ {book.averageRating} ({book.totalRating} ratings)</span>
+  <span>{book.type}</span>
+  <span>💡 {book.keyIdeas} Key Ideas</span>
+</div>
          <div className="book-info__actions">
   <button onClick={() => navigate(`/player/${id}`)}>
     Read
@@ -129,14 +158,27 @@ const removeBook = () => {
     Listen
   </button>
 </div>
-        {isSaved ? (
-  <button onClick={removeBook}>Remove Book</button>
-) : (
-  <button onClick={saveBook}>Save Book</button>
-)}
+        <button
+  className="book-info__library"
+  onClick={isSaved ? removeBook : saveBook}
+>
+  <BsBookmark />
+  {isSaved
+    ? "Remove title from My Library"
+    : "Add title to My Library"}
+</button>
+
       </div>
     </div>
-        <p>{book.bookDescription}</p>
+        <h3>What's it about?</h3>
+
+<div className="book-info__tags">
+  {book.tags?.map((tag) => (
+    <span key={tag}>{tag}</span>
+  ))}
+</div>
+
+<p>{book.bookDescription}</p>
         <h3>Book Summary</h3>
 <p>{book.summary}</p>
         <audio controls src={book.audioLink}>

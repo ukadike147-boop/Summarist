@@ -8,7 +8,7 @@ import { signOut } from "firebase/auth";
 import { auth } from "../firebase";
 import { BsBookHalf } from "react-icons/bs";
 
-function Sidebar({ isOpen, closeSidebar }) {
+function Sidebar({ isOpen, closeSidebar, fontSize, setFontSize }) {
   const navigate = useNavigate();
     const handleLogout = async () => {
   try {
@@ -54,6 +54,20 @@ function Sidebar({ isOpen, closeSidebar }) {
 <Link to="/search" className="sidebar__link">
   <AiOutlineSearch /> Search
 </Link>
+ {setFontSize && (
+  <div className="sidebar__font-sizes">
+    {[14, 16, 20, 24].map((size) => (
+      <button
+        key={size}
+        style={{ fontSize: `${size}px` }}
+        className={fontSize === size ? "font--active" : ""}
+        onClick={() => setFontSize(size)}
+      >
+        Aa
+      </button>
+    ))}
+  </div>
+)}
       <div className="sidebar__bottom">
   <NavLink
   to="/settings"
